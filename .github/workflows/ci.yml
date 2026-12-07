@@ -1,0 +1,51 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S extras/test -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
+      - name: Check generated visual
+        run: |
+          ./build/filter_visual docs/images/response.svg
+          git diff --exit-code -- docs/images
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fqbn: arduino:avr:uno
+            core: arduino:avr@1.8.6
+            url: ''
+          - fqbn: esp8266:esp8266:nodemcuv2
+            core: esp8266:esp8266@3.1.2
+            url: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          - fqbn: esp32:esp32:esp32
+            core: esp32:esp32@4.0.0
+            url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install board core
+        env:
+          CORE: ${{ matrix.core }}
+          INDEX_URL: ${{ matrix.url }}
+        run: |
+          if [ -n "$INDEX_URL" ]; then
+            arduino-cli core update-index --additional-urls "$INDEX_URL"
+            arduino-cli core install "$CORE" --additional-urls "$INDEX_URL"
+          else
+            arduino-cli core update-index
+            arduino-cli core install "$CORE"
+          fi
+      - name: Compile every example
+        env:
+          FQBN: ${{ matrix.fqbn }}
+        run: |
+          for sketch in examples/*; do
+            arduino-cli compile --fqbn "$FQBN" --library "$PWD" --warnings all "$sketch"
+          done

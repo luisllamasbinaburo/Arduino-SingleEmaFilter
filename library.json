@@ -1,0 +1,22 @@
+{
+  "name": "SingleEMAFilterLib",
+  "version": "1.0.1",
+  "description": "Exponential moving average low-pass filter and high-pass residual for numeric samples.",
+  "keywords": [
+    "filter",
+    "signal"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luisllamasbinaburo/Arduino-SingleEmaFilter.git"
+  },
+  "authors": [
+    {
+      "name": "Luis Llamas",
+      "url": "https://www.luisllamas.es"
+    }
+  ],
+  "license": "Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "*"
+}
